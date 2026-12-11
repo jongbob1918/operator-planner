@@ -1,0 +1,23 @@
+{
+  "name": "operator-planner",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "node build.mjs",
+    "start": "node server.js",
+    "test": "node --test core.test.js origin.test.js layout.test.js library.test.js"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "vite": "^7.3.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "description": "브라우저 기반 오퍼레이터 조 편성 및 로봇 배치도 관리"
+}

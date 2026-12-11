@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="540" viewBox="0 0 480 540" role="img" aria-labelledby="title">
+  <title id="title">로보티즈 AI WORKER 정면 일러스트</title>
+  <defs>
+    <path id="chest" d="M240 147c-46 0-76 7-83 31-9 31 7 87 28 115 12 16 29 23 55 23s43-7 55-23c21-28 37-84 28-115-7-24-37-31-83-31Z"/>
+    <clipPath id="chest-mask"><use xlink:href="#chest"/></clipPath>
+    <g id="arm" stroke="#25282c" stroke-width="3.4" stroke-linejoin="round">
+      <rect x="123" y="164" width="40" height="21" rx="6" fill="#4f555b"/>
+      <path d="M143 164v21" fill="none"/>
+      <rect x="100" y="183" width="30" height="60" rx="9" fill="#44494f"/>
+      <path d="M94 188v-11c0-15 9-24 21-24s21 9 21 24v16H94Z" fill="#393d42"/>
+      <g fill="#222529" stroke="none"><circle cx="108" cy="173" r="2.2"/><circle cx="115" cy="168" r="2.2"/><circle cx="122" cy="173" r="2.2"/><circle cx="115" cy="179" r="2.2"/></g>
+      <rect x="96" y="192" width="37" height="7" rx="3" fill="#555b61"/>
+      <rect x="102" y="235" width="26" height="17" rx="4" fill="#646a70"/>
+      <rect x="92" y="247" width="46" height="28" rx="10" fill="#40454a"/>
+      <path d="M99 253v15" stroke="#656b70" stroke-linecap="round"/>
+      <rect x="101" y="275" width="28" height="38" rx="6" fill="#43484e"/>
+      <rect x="96" y="307" width="38" height="21" rx="7" fill="#393d42"/>
+      <rect x="108" y="328" width="14" height="11" rx="2" fill="#71767a"/>
+      <path d="m107 343-13 10-5 14 4 10 5-2-2-8 4-9 11-7Zm16 0 13 10 5 14-4 10-5-2 2-8-4-9-11-7Z" fill="#4b5055"/>
+      <rect x="103" y="338" width="24" height="15" rx="4" fill="#383c41"/>
+    </g>
+  </defs>
+  <g stroke="#25282c" stroke-width="3.4" stroke-linejoin="round">
+    <g id="wheels" fill="#303438">
+      <rect x="113" y="445" width="34" height="58" rx="15"/>
+      <rect x="333" y="445" width="34" height="58" rx="15"/>
+    </g>
+    <path d="M137 437h206v51H137Z" fill="#41464b"/>
+    <rect x="214" y="283" width="52" height="108" rx="4" fill="#a4aaae"/>
+    <path d="M220 293v85m40-85v85" stroke="#d6d9da" stroke-width="3"/>
+    <path d="M232 297h16v86h-16Z" fill="#393d41" stroke="none"/>
+    <path d="M236 321h8m-8 9h8m-8 9h8m-8 9h8m-8 9h8m-8 9h8" stroke="#aeb4b7" stroke-width="4"/>
+    <path d="m200 389 4-12h72l4 12v11h-80Z" fill="#383c40"/>
+    <g fill="#383c40"><rect x="125" y="385" width="17" height="13" rx="3"/><rect x="338" y="385" width="17" height="13" rx="3"/></g>
+    <path d="M305 393v-9h11v9" fill="#9b423b"/>
+    <rect x="301" y="378" width="19" height="8" rx="3" fill="#ed6556"/>
+    <path d="M100 391h280q9 0 9 9v54h-52l-9 25H152l-9-25H91v-54q0-9 9-9Z" fill="#42474d"/>
+    <path d="M96 401h288" stroke="#5c6167" stroke-width="3"/>
+    <path d="M156 457h168" stroke="#31353a" stroke-width="2.4"/>
+    <g fill="#858b90" stroke="none"><circle cx="104" cy="442" r="2.3"/><circle cx="376" cy="442" r="2.3"/><circle cx="165" cy="469" r="2.3"/><circle cx="315" cy="469" r="2.3"/></g>
+    <use xlink:href="#arm"/>
+    <use xlink:href="#arm" transform="translate(480 0) scale(-1 1)"/>
+    <use xlink:href="#chest" fill="#f3f3ef" stroke="none"/>
+    <path d="M264 137h70v187h-70Z" clip-path="url(#chest-mask)" fill="#383c40" stroke="none"/>
+    <use xlink:href="#chest" fill="none"/>
+    <rect x="218" y="127" width="44" height="24" rx="9" fill="#494e53"/>
+    <path d="M230 132v13m20-13v13" stroke="#33373a"/>
+    <path d="M177 33h126c18 0 30 12 30 30v18c0 25-15 50-42 50H189c-27 0-42-25-42-50V63c0-18 12-30 30-30Z" fill="#f3f3ef"/>
+    <path d="M179 50h122c12 0 19 8 19 20v11c0 18-11 36-29 36H189c-18 0-29-18-29-36V70c0-12 7-20 19-20Z" fill="#303438" stroke="none"/>
+    <g fill="#4b5358" stroke="#1f2225" stroke-width="3"><circle cx="208" cy="81" r="9"/><circle cx="272" cy="81" r="9"/></g>
+    <g fill="#25292d" stroke="none"><circle cx="208" cy="81" r="4.5"/><circle cx="272" cy="81" r="4.5"/></g>
+  </g>
+  <g aria-label="ROBOTIS" transform="translate(204 277) scale(.95)" fill="none" stroke="#35393d" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="square">
+    <path d="M0 10V0h5a3 3 0 0 1 0 6H1m3 0 4 4 M15 0h1a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z M24 10V0h5q5 0 3 4l-2 1q5 0 3 4l-3 1Zm1-5h5 M40 0h1a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z M48 0h8m-4 0v10 M60 0v10"/>
+    <path stroke="#f3f3ef" d="M73 0h-6q-5 0-3 4l6 2q4 1 2 4h-8"/>
+  </g>
+</svg>
