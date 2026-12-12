@@ -81,12 +81,10 @@
 .divider-line::before{position:absolute;content:"";inset:calc(var(--grip) * -.6) 0}
 .divider-line.object-selected,.divider-line:focus-visible{color:#151515;z-index:12;outline:none!important;box-shadow:0 0 0 4px #2222}
 .divider-line i{position:absolute;width:var(--grip);height:var(--grip);border:2px solid #222;background:white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
-.divider-tools .property-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.divider-tools label{font-size:12px;color:#555}
-.divider-tools input,.divider-tools select,.divider-tools #removeLine{width:100%;min-width:0;font-size:13px;padding:8px;margin-top:6px}
-.divider-tools #pickLine{margin-top:10px}
 .divider-line{height:3px;margin-top:-1.5px;transform-origin:left center}
 .divider-line i{left:0;cursor:crosshair}
 .divider-line i:last-child{left:100%}
-.divider-tools [data-add-line]{width:100%;margin-top:12px;justify-content:center;font-size:13px}
-.divider-tools #removeLine{margin-top:12px}
+#floorSizer{position:relative}
+.line-actions{position:absolute;z-index:20;display:flex;gap:2px;padding:4px;border-radius:9px;background:#fff;border:1px solid #ddd;box-shadow:0 3px 12px #0001}
+.line-actions button{white-space:nowrap;padding:7px 12px;border:0;font-size:13px}
+.editor-panel .layout-tools{border:0;padding:0;margin:0}
