@@ -3,8 +3,9 @@ import {isAllowedOrigin} from './origin.js';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {DatabaseSync} from 'node:sqlite';import {emptyState,validate} from './core.js';
 const config=JSON.parse(fs.readFileSync(new URL('./config.json',import.meta.url),'utf8'));const dataDir=process.env.PLANNER_DATA_DIR||'data';fs.mkdirSync(dataDir,{recursive:true});const db=new DatabaseSync(path.join(dataDir,'planner.sqlite'));db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL)');db.prepare('INSERT OR IGNORE INTO state VALUES(1,0,?)').run(JSON.stringify(emptyState()));
 const read=()=>{const r=db.prepare('SELECT * FROM state WHERE id=1').get();return {revision:r.revision,state:JSON.parse(r.body)}};
-const password = process.env.PLANNER_PASSWORD;
-if (process.env.RAILWAY_PROJECT_ID && !password) throw new Error('Set PLANNER_PASSWORD before deploying on Railway');
+const publicAccess = process.env.PLANNER_PUBLIC_ACCESS === 'true';
+const password = publicAccess ? undefined : process.env.PLANNER_PASSWORD;
+if (process.env.RAILWAY_PROJECT_ID && !publicAccess && !password) throw new Error('Set PLANNER_PASSWORD before deploying on Railway');
 const digest = value => createHash('sha256').update(value).digest();
 const expected = password && digest('Basic ' + Buffer.from('planner:' + password).toString('base64'));
 
@@ -13,6 +14,7 @@ http.createServer(async(req,res)=>{
     res.writeHead(200, {'Content-Type':'text/plain'});
     return res.end('ok');
   }
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (expected && !timingSafeEqual(expected, digest(req.headers.authorization || ''))) {
     res.writeHead(401, {'WWW-Authenticate':'Basic realm="Operator Planner", charset="UTF-8"', 'Cache-Control':'no-store'});
     return res.end('Sign in required');
