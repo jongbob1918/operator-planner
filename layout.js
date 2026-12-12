@@ -19,7 +19,8 @@ export function getLayout(s){if(!s.layout)return defaultLayout(s.robots);const l
 export function validateLayout(l,robots){if(l===undefined)return;const num=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
  if(!l||l.version!==1||!num(l.width,800,4000)||!num(l.height,600,6000)||!Array.isArray(l.areas)||l.areas.length>100||!l.robots||typeof l.robots!=='object'||Array.isArray(l.robots))throw Error('작업공간 형식을 확인하세요.');
  const rect=(r,minW=1,minH=1)=>r&&num(r.x,0,l.width)&&num(r.y,0,l.height)&&num(r.w,minW,l.width)&&num(r.h,minH,l.height)&&r.x+r.w<=l.width&&r.y+r.h<=l.height;
- const ids=new Set();for(const a of l.areas){if(typeof a.id!=='string'||ids.has(a.id)||!['room','wall','entrance'].includes(a.kind)||typeof a.label!=='string'||!a.label.trim()||a.label.length>60||typeof a.note!=='string'||a.note.length>80||!rect(a))throw Error('구역 이름, 위치 또는 크기를 확인하세요.');ids.add(a.id);}
+ const ids=new Set();for(const a of l.areas){if(typeof a.id!=='string'||ids.has(a.id)||!['room','wall','entrance','divider'].includes(a.kind)||typeof a.label!=='string'||!a.label.trim()||a.label.length>60||typeof a.note!=='string'||a.note.length>80||!rect(a))throw Error('구역 이름, 위치 또는 크기를 확인하세요.');if(a.kind==='divider' && !((a.w===3 && a.h>=40)||(a.h===3 && a.w>=40)))throw Error('구분선 길이는 40 이상이어야 합니다.');
+ ids.add(a.id);}
  const robotIds=new Set(robots.map(r=>r.id));for(const [id,p]of Object.entries(l.robots)){if(!robotIds.has(id)||!p||!num(p.x,0,l.width-ROBOT_W)||!num(p.y,0,l.height-ROBOT_H))throw Error('로봇 위치가 작업공간을 벗어났습니다.');}
  if(!rect(l.inspection,180,100))throw Error('검수 공간 위치를 확인하세요.');
 }

@@ -55,3 +55,39 @@
 .layout-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .layout-tool-grid button{display:flex;justify-content:center;align-items:center;gap:4px;font-size:13px;padding:10px 4px;white-space:nowrap}
 .layout-tool-grid button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Group controls by task and wrap whole groups on compact screens. */
+.workspace-actions{gap:14px 24px;margin-bottom:18px}
+.workspace-actions .compact-stats{gap:clamp(18px,1.65vw,34px);margin:0;padding:0;border:0;justify-content:flex-start}
+.workspace-actions .compact-stats>span{gap:0;color:#606060;font-size:13px}
+.workspace-actions .compact-stats b{margin-left:10px;font-size:20px;font-variant-numeric:tabular-nums}
+.workspace-actions .compact-stats small{margin-left:4px;font-size:12px;color:#666}
+.team-actions,.workspace-files{display:flex;align-items:center;gap:9px;flex-wrap:wrap;max-width:100%}
+.team-actions:empty{display:none}
+.workspace-files{margin-left:auto;justify-content:flex-end}
+.workspace-actions .toolbar-layout-selector{padding:0;margin:0;border:0}
+.workspace-actions button{white-space:nowrap;min-height:38px}
+@media(max-width:1480px){
+ .workspace-actions:has(#arrange) .compact-stats{flex-basis:100%;gap:clamp(18px,3vw,44px)}
+}
+@media(max-width:760px){
+ .workspace-actions .compact-stats,.workspace-actions:has(#arrange) .compact-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 20px;flex-basis:100%}
+ .team-actions,.workspace-files{gap:6px}
+ .workspace-actions button{padding:9px 8px}
+}
+.divider-line{position:absolute;z-index:2;pointer-events:none;color:#767676;background:currentColor}
+.divider-line.dashed{background:repeating-linear-gradient(90deg,currentColor 0 12px,transparent 12px 20px)}
+.divider-line.vertical.dashed{background:repeating-linear-gradient(0deg,currentColor 0 12px,transparent 12px 20px)}
+.edit-mode .divider-line{pointer-events:auto;cursor:move;touch-action:none}
+.divider-line::before{position:absolute;content:"";inset:calc(var(--grip) * -.6) 0}
+.divider-line.vertical::before{inset:0 calc(var(--grip) * -.6)}
+.divider-line.object-selected,.divider-line:focus-visible{color:#151515;z-index:12;outline:none!important;box-shadow:0 0 0 4px #2222}
+.divider-line i{position:absolute;width:var(--grip);height:var(--grip);border:2px solid #222;background:white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
+.divider-line.horizontal i{cursor:ew-resize;left:0}
+.divider-line.horizontal i:last-child{left:100%}
+.divider-line.vertical i{cursor:ns-resize;top:0}
+.divider-line.vertical i:last-child{top:100%}
+.divider-tools .property-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.divider-tools label{font-size:12px;color:#555}
+.divider-tools input,.divider-tools select,.divider-tools #removeLine{width:100%;min-width:0;font-size:13px;padding:8px;margin-top:6px}
+.divider-tools #pickLine{margin-top:10px}
