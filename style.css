@@ -77,17 +77,16 @@
 }
 .divider-line{position:absolute;z-index:2;pointer-events:none;color:#767676;background:currentColor}
 .divider-line.dashed{background:repeating-linear-gradient(90deg,currentColor 0 12px,transparent 12px 20px)}
-.divider-line.vertical.dashed{background:repeating-linear-gradient(0deg,currentColor 0 12px,transparent 12px 20px)}
 .edit-mode .divider-line{pointer-events:auto;cursor:move;touch-action:none}
 .divider-line::before{position:absolute;content:"";inset:calc(var(--grip) * -.6) 0}
-.divider-line.vertical::before{inset:0 calc(var(--grip) * -.6)}
 .divider-line.object-selected,.divider-line:focus-visible{color:#151515;z-index:12;outline:none!important;box-shadow:0 0 0 4px #2222}
 .divider-line i{position:absolute;width:var(--grip);height:var(--grip);border:2px solid #222;background:white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
-.divider-line.horizontal i{cursor:ew-resize;left:0}
-.divider-line.horizontal i:last-child{left:100%}
-.divider-line.vertical i{cursor:ns-resize;top:0}
-.divider-line.vertical i:last-child{top:100%}
 .divider-tools .property-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .divider-tools label{font-size:12px;color:#555}
 .divider-tools input,.divider-tools select,.divider-tools #removeLine{width:100%;min-width:0;font-size:13px;padding:8px;margin-top:6px}
 .divider-tools #pickLine{margin-top:10px}
+.divider-line{height:3px;margin-top:-1.5px;transform-origin:left center}
+.divider-line i{left:0;cursor:crosshair}
+.divider-line i:last-child{left:100%}
+.divider-tools [data-add-line]{width:100%;margin-top:12px;justify-content:center;font-size:13px}
+.divider-tools #removeLine{margin-top:12px}

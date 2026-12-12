@@ -15,11 +15,21 @@ export function defaultLayout(robots=[]){
  for(const r of robots){if(slots[r.serial])positions[r.id]=slots[r.serial];else{positions[r.id]={x:32+(unknown%5)*224,y:810+Math.floor(unknown/5)*240};unknown++;}}
  return {version:1,width:1200,height:Math.max(760,unknown?810+Math.ceil(unknown/5)*240:760),areas,robots:positions,inspection:{x:32,y:60,w:380,h:175}};
 }
-export function getLayout(s){if(!s.layout)return defaultLayout(s.robots);const l=structuredClone(s.layout);const ids=new Set(s.robots.map(r=>r.id));for(const id of Object.keys(l.robots))if(!ids.has(id))delete l.robots[id];const missing=s.robots.filter(r=>!l.robots[r.id]);let y=l.height;const columns=Math.max(1,Math.floor((l.width-64)/224));missing.forEach((r,i)=>{l.robots[r.id]={x:32+(i%columns)*224,y:y+30+Math.floor(i/columns)*240};});if(missing.length)l.height+=40+Math.ceil(missing.length/columns)*240;for(const p of Object.values(l.robots)){p.x=Math.max(0,Math.min(l.width-ROBOT_W,p.x));p.y=Math.max(0,Math.min(l.height-ROBOT_H,p.y));}return l;}
+export function getLayout(s){if(!s.layout)return defaultLayout(s.robots);const l=structuredClone(s.layout);
+ for(const a of l.areas){
+   if(a.kind!=='divider'||a.x2!==undefined||a.y2!==undefined)continue;
+   if(a.h===3){a.y+=1.5;a.x2=a.x+a.w;a.y2=a.y;}
+   else if(a.w===3){a.x+=1.5;a.y2=a.y+a.h;a.x2=a.x;}
+   delete a.w;delete a.h;
+ }
+ const ids=new Set(s.robots.map(r=>r.id));for(const id of Object.keys(l.robots))if(!ids.has(id))delete l.robots[id];const missing=s.robots.filter(r=>!l.robots[r.id]);let y=l.height;const columns=Math.max(1,Math.floor((l.width-64)/224));missing.forEach((r,i)=>{l.robots[r.id]={x:32+(i%columns)*224,y:y+30+Math.floor(i/columns)*240};});if(missing.length)l.height+=40+Math.ceil(missing.length/columns)*240;for(const p of Object.values(l.robots)){p.x=Math.max(0,Math.min(l.width-ROBOT_W,p.x));p.y=Math.max(0,Math.min(l.height-ROBOT_H,p.y));}return l;}
 export function validateLayout(l,robots){if(l===undefined)return;const num=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
  if(!l||l.version!==1||!num(l.width,800,4000)||!num(l.height,600,6000)||!Array.isArray(l.areas)||l.areas.length>100||!l.robots||typeof l.robots!=='object'||Array.isArray(l.robots))throw Error('작업공간 형식을 확인하세요.');
  const rect=(r,minW=1,minH=1)=>r&&num(r.x,0,l.width)&&num(r.y,0,l.height)&&num(r.w,minW,l.width)&&num(r.h,minH,l.height)&&r.x+r.w<=l.width&&r.y+r.h<=l.height;
- const ids=new Set();for(const a of l.areas){if(typeof a.id!=='string'||ids.has(a.id)||!['room','wall','entrance','divider'].includes(a.kind)||typeof a.label!=='string'||!a.label.trim()||a.label.length>60||typeof a.note!=='string'||a.note.length>80||!rect(a))throw Error('구역 이름, 위치 또는 크기를 확인하세요.');if(a.kind==='divider' && !((a.w===3 && a.h>=40)||(a.h===3 && a.w>=40)))throw Error('구분선 길이는 40 이상이어야 합니다.');
+ const ids=new Set();for(const a of l.areas){if(typeof a.id!=='string'||ids.has(a.id)||!['room','wall','entrance','divider'].includes(a.kind)||typeof a.label!=='string'||!a.label.trim()||a.label.length>60||typeof a.note!=='string'||a.note.length>80)throw Error('구역 정보를 확인하세요.');
+ if(a.kind==='divider' && (a.x2!==undefined||a.y2!==undefined)){
+   if(!num(a.x,0,l.width)||!num(a.y,0,l.height)||!num(a.x2,0,l.width)||!num(a.y2,0,l.height)||Math.hypot(a.x2-a.x,a.y2-a.y)<39.999999)throw Error('구분선을 작업장 안에 길이 40 이상으로 놓으세요.');
+ }else if(!rect(a)||(a.kind==='divider'&&!((a.w===3 && a.h>=40)||(a.h===3 && a.w>=40))))throw Error('구역 위치 또는 크기를 확인하세요.');
  ids.add(a.id);}
  const robotIds=new Set(robots.map(r=>r.id));for(const [id,p]of Object.entries(l.robots)){if(!robotIds.has(id)||!p||!num(p.x,0,l.width-ROBOT_W)||!num(p.y,0,l.height-ROBOT_H))throw Error('로봇 위치가 작업공간을 벗어났습니다.');}
  if(!rect(l.inspection,180,100))throw Error('검수 공간 위치를 확인하세요.');
@@ -28,6 +38,14 @@ export function validateLayout(l,robots){if(l===undefined)return;const num=(n,mi
 export function moveLayoutObject(layout,type,id,x,y,carry=true){
  const obj=type==='robot'?layout.robots[id]:type==='inspection'?layout.inspection:layout.areas.find(a=>a.id===id);
  if(!obj)return;
+ if(type==='area' && obj.kind==='divider' && obj.x2!==undefined){
+   const dx=obj.x2-obj.x,dy=obj.y2-obj.y;
+   obj.x=Math.max(0,-dx,Math.min(x,layout.width,layout.width-dx));
+   obj.y=Math.max(0,-dy,Math.min(y,layout.height,layout.height-dy));
+   obj.x2=Math.min(layout.width,obj.x+dx);
+   obj.y2=Math.min(layout.height,obj.y+dy);
+   return;
+ }
  const w=type==='robot'?ROBOT_W:obj.w,h=type==='robot'?ROBOT_H:obj.h;
  const children=type==='area'&&obj.kind==='room'&&carry?Object.values(layout.robots).filter(p=>p.x+ROBOT_W/2>=obj.x&&p.x+ROBOT_W/2<=obj.x+obj.w&&p.y+ROBOT_H/2>=obj.y&&p.y+ROBOT_H/2<=obj.y+obj.h):[];
  let dx=x-obj.x,dy=y-obj.y,minX=-obj.x,maxX=layout.width-obj.x-w,minY=-obj.y,maxY=layout.height-obj.y-h;
