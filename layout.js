@@ -15,6 +15,17 @@ export function defaultLayout(robots=[]){
  for(const r of robots){if(slots[r.serial])positions[r.id]=slots[r.serial];else{positions[r.id]={x:32+(unknown%5)*224,y:810+Math.floor(unknown/5)*240};unknown++;}}
  return {version:1,width:1200,height:Math.max(760,unknown?810+Math.ceil(unknown/5)*240:760),areas,robots:positions,inspection:{x:32,y:60,w:380,h:175}};
 }
+function crossesCard(line,x,y){
+ // Intersect the finite segment with the card's horizontal and vertical ranges.
+ let start=0,end=1;
+ for(const [a,b,min,max] of [[line.x,line.x2,x-5,x+ROBOT_W+5],[line.y,line.y2,y-5,y+ROBOT_H+5]]){
+   if(a===b){if(a<min||a>max)return false;continue;}
+   const t=(min-a)/(b-a),u=(max-a)/(b-a);
+   start=Math.max(start,Math.min(t,u));
+   end=Math.min(end,Math.max(t,u));
+ }
+ return start<=end;
+}
 export function getLayout(s){if(!s.layout)return defaultLayout(s.robots);const l=structuredClone(s.layout);
  for(const a of l.areas){
    if(a.kind!=='divider'||a.x2!==undefined||a.y2!==undefined)continue;
@@ -22,7 +33,30 @@ export function getLayout(s){if(!s.layout)return defaultLayout(s.robots);const l
    else if(a.w===3){a.x+=1.5;a.y2=a.y+a.h;a.x2=a.x;}
    delete a.w;delete a.h;
  }
- const ids=new Set(s.robots.map(r=>r.id));for(const id of Object.keys(l.robots))if(!ids.has(id))delete l.robots[id];const missing=s.robots.filter(r=>!l.robots[r.id]);let y=l.height;const columns=Math.max(1,Math.floor((l.width-64)/224));missing.forEach((r,i)=>{l.robots[r.id]={x:32+(i%columns)*224,y:y+30+Math.floor(i/columns)*240};});if(missing.length)l.height+=40+Math.ceil(missing.length/columns)*240;for(const p of Object.values(l.robots)){p.x=Math.max(0,Math.min(l.width-ROBOT_W,p.x));p.y=Math.max(0,Math.min(l.height-ROBOT_H,p.y));}return l;}
+ const ids=new Set(s.robots.map(r=>r.id));for(const id of Object.keys(l.robots))if(!ids.has(id))delete l.robots[id];for(const robot of s.robots){
+   if(l.robots[robot.id])continue;
+   const occupied=Object.values(l.robots);
+   // Search existing gaps before extending the workspace by a single row.
+   const lines=l.areas.filter(a=>a.kind==='divider');
+   const xs=[24,...lines.map(a=>Math.ceil(Math.max(a.x,a.x2))+12),...occupied.map(p=>p.x+ROBOT_W+20)].sort((a,b)=>a-b);
+   const ys=[24,...lines.map(a=>Math.ceil(Math.max(a.y,a.y2))+12),...occupied.map(p=>p.y+ROBOT_H+20)].sort((a,b)=>a-b);
+   let slot,fallback;
+   rows: for(const y of ys){
+     if(fallback && y+ROBOT_H>l.height)break;
+     for(const x of xs){
+       if(x+ROBOT_W>l.width)break;
+       if(occupied.some(p=>Math.abs(p.x-x)<ROBOT_W+12&&Math.abs(p.y-y)<ROBOT_H+12))continue;
+       fallback??={x,y};
+       if(lines.some(line=>crossesCard(line,x,y)))continue;
+       slot={x,y};
+       break rows;
+     }
+   }
+   slot??=fallback;
+   l.robots[robot.id]=slot;
+   if(slot.y+ROBOT_H>l.height)l.height=slot.y+ROBOT_H+16;
+ }
+ for(const p of Object.values(l.robots)){p.x=Math.max(0,Math.min(l.width-ROBOT_W,p.x));p.y=Math.max(0,Math.min(l.height-ROBOT_H,p.y));}return l;}
 export function validateLayout(l,robots){if(l===undefined)return;const num=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
  if(!l||l.version!==1||!num(l.width,800,4000)||!num(l.height,600,6000)||!Array.isArray(l.areas)||l.areas.length>100||!l.robots||typeof l.robots!=='object'||Array.isArray(l.robots))throw Error('작업공간 형식을 확인하세요.');
  const rect=(r,minW=1,minH=1)=>r&&num(r.x,0,l.width)&&num(r.y,0,l.height)&&num(r.w,minW,l.width)&&num(r.h,minH,l.height)&&r.x+r.w<=l.width&&r.y+r.h<=l.height;

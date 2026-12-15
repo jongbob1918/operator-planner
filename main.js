@@ -14,8 +14,22 @@ async function refresh(){if(editDraft)return;try{const r=await fetch('/api/state
 async function save(next){if(busy)return false;try{syncLayoutLibrary(next);validate(next);busy=true;const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,state:next})});const v=await r.json();if(r.status===409){state=syncLayoutLibrary(v.state);revision=v.revision;editLibrary=null;editDraft=null;editSelection=null;render();throw Error(v.error+' 작업공간 편집 중이었다면 최신 배치도에서 다시 수정하세요.');}if(!r.ok)throw Error(v.error);state=syncLayoutLibrary(v.state);revision=v.revision;connected=true;selected=null;render();return true;}catch(e){toast(e.message||'저장에 실패했습니다.');return false;}finally{busy=false;}}
 function person(id){const p=state.people.find(p=>p.id===id);return `<button class="person ${selected===id?'selected':''}" draggable="${!editDraft}" data-person="${esc(id)}" ${editDraft?'disabled':''} title="${esc(p.name)} · 드래그로 이동 / 다른 사람 위로 놓으면 교환"><span class="person-name">${esc(p.name)}</span></button>`;}
 function zone(id,title,subtitle,ids){return `<section class="zone" data-zone="${esc(id)}"><div class="zone-head"><div><h3>${esc(title)}</h3><small>${esc(subtitle)}</small></div><span class="count">${ids.length}</span></div><div class="people">${ids.map(person).join('')||'<div class="empty">인원을 여기로 이동하세요</div>'}</div></section>`;}
-function render(){const available=state.people.filter(p=>p.status==='근무').length;$('#app').innerHTML=`<aside class="sidebar"><a class="brand" href="#" aria-label="오퍼레이터 홈"><span class="brand-mark">${icon('floor',23)}</span><span>OPERATOR<small>WORKSPACE</small></span></a><div class="workspace-label">운영 관리 <span>01</span></div><nav>${[['board','map','작업공간'],['people','users','인원 관리'],['robots','robot','로봇 관리']].map(([key,i,label])=>`<button data-tab="${key}" aria-label="${label}" title="${label}" class="${tab===key?'active':''}">${icon(i)}<span>${label}</span>${key==='board'?'':`<b>${key==='people'?state.people.length:state.robots.length}</b>`}</button>`).join('')}</nav><div class="side-bottom"><button id="backup">${icon('download',15)} 데이터 백업</button><label class="restore">${icon('upload',15)} 백업 복원<input id="restore" type="file" accept=".json" hidden></label><div class="connection-row"><span class="connection-dot"></span><span id="connection">${connected?'변경 사항 저장됨':'서버 연결 확인 중'}</span></div><small>공유 작업공간 · v${Math.max(0,revision)}</small></div></aside><div class="app-main"><main>${tab!=='board'?`<header class="page-header"><div><div class="eyebrow">${tab==='people'?'PEOPLE DIRECTORY':'ROBOT DIRECTORY'}</div><h1>${tab==='people'?'인원 관리':'로봇 관리'}</h1><p>${tab==='people'?'숙련도와 근무 상태를 관리하고 작업에 필요한 인원을 준비하세요.':'로봇 일련번호를 등록하고 작업공간에서 위치를 지정하세요.'}</p></div></header>`:''}${tab==='board'?board():tab==='people'?peoplePage():robotsPage()}</main></div>`;bind();bindWorkspace();}
-function board(){return `<div class="header-actions workspace-actions">${tab==='board'?`<div class="compact-stats" aria-label="작업 현황"><span>전체 인원 <b>${state.people.length}</b><small>명</small></span><span>작업 배치 <b>${Object.values(state.assignments).flat().length}</b><small>명</small></span><span>대기 인원 <b>${waiting().length}</b><small>명</small></span><span>운영 로봇 <b>${state.robots.length}</b><small>대</small></span></div><div class="team-actions">${!editDraft?`<button class="text-button" id="clearAssignments">전체 배치 해제</button><button class="dark-outline" id="arrange">${icon('shuffle',16)} ${Object.values(state.assignments).some(a=>a.length)?'랜덤 재배치':'자동 조 짜주기'}</button><button id="toggleAllocation" class="${allocationOpen?'panel-active':''}" aria-expanded="${allocationOpen}" aria-controls="allocationSidebar">${icon('users',16)} 인원 배치</button>`:''}</div><div class="workspace-files">${layoutManager()}${editDraft?`<button data-add-line>＋ 구분선 추가</button><button id="cancelLayout">취소</button><button class="primary" id="saveLayout">${icon('check',16)} 배치도 저장</button>`:`<button class="primary" id="editLayout">${icon('edit',16)} 작업장 편집</button><button id="excel" ${editDraft?'disabled':''}>${icon('download',16)} 엑셀 내보내기</button>`}</div>`:''}</div><section class="workspace-shell"><div class="workspace-body ${!editDraft&&!allocationOpen?'panel-collapsed':''}"><div class="map-column">${floor()}</div>${editDraft?editorPanel():allocationOpen?allocationPanel():''}</div></section>`;}
+function render(){
+ const oldView=$('#floorViewport');
+ const offset=oldView && zoom!==null ? [oldView.scrollLeft,oldView.scrollTop] : null;
+ const available=state.people.filter(p=>p.status==='근무').length;$('#app').innerHTML=`<aside class="sidebar"><a class="brand" href="#" aria-label="오퍼레이터 홈"><span class="brand-mark">${icon('floor',23)}</span><span>OPERATOR<small>WORKSPACE</small></span></a><div class="workspace-label">운영 관리 <span>01</span></div><nav>${[['board','map','작업공간'],['people','users','인원 관리'],['robots','robot','로봇 관리']].map(([key,i,label])=>`<button data-tab="${key}" aria-label="${label}" title="${label}" class="${tab===key?'active':''}">${icon(i)}<span>${label}</span>${key==='board'?'':`<b>${key==='people'?state.people.length:state.robots.length}</b>`}</button>`).join('')}</nav><div class="side-bottom"><button id="backup">${icon('download',15)} 데이터 백업</button><label class="restore">${icon('upload',15)} 백업 복원<input id="restore" type="file" accept=".json" hidden></label><div class="connection-row"><span class="connection-dot"></span><span id="connection">${connected?'변경 사항 저장됨':'서버 연결 확인 중'}</span></div><small>공유 작업공간 · v${Math.max(0,revision)}</small></div></aside><div class="app-main"><main>${tab!=='board'?`<header class="page-header"><div><div class="eyebrow">${tab==='people'?'PEOPLE DIRECTORY':'ROBOT DIRECTORY'}</div><h1>${tab==='people'?'인원 관리':'로봇 관리'}</h1><p>${tab==='people'?'숙련도와 근무 상태를 관리하고 작업에 필요한 인원을 준비하세요.':'로봇 일련번호를 등록하고 작업공간에서 위치를 지정하세요.'}</p></div></header>`:''}${tab==='board'?board():tab==='people'?peoplePage():robotsPage()}</main></div>`;bind();bindWorkspace();
+ if(offset && $('#floorViewport')){
+   $('#floorViewport').scrollLeft=offset[0];
+   $('#floorViewport').scrollTop=offset[1];
+ }
+}
+function board(){return `<div class="header-actions workspace-actions">${tab==='board'?`<div class="compact-stats" aria-label="작업 현황"><span>전체 인원 <b>${state.people.length}</b><small>명</small></span><span>작업 배치 <b>${Object.values(state.assignments).flat().length}</b><small>명</small></span><span>대기 인원 <b>${waiting().length}</b><small>명</small></span><span>운영 로봇 <b>${state.robots.length}</b><small>대</small></span></div><div class="team-actions">${!editDraft?`<button class="text-button" id="clearAssignments">전체 배치 해제</button><button class="dark-outline" id="arrange">${icon('shuffle',16)} ${Object.values(state.assignments).some(a=>a.length)?'랜덤 재배치':'자동 조 짜주기'}</button><button id="toggleAllocation" class="${allocationOpen?'panel-active':''}" aria-expanded="${allocationOpen}" aria-controls="allocationSidebar">${icon('users',16)} 인원 배치</button>`:''}</div><div class="workspace-files">${layoutManager()}${editDraft?`<button data-add-line>＋ 구분선 추가</button><button id="cancelLayout">취소</button><button class="primary" id="saveLayout">${icon('check',16)} 배치도 저장</button>`:`<button class="primary" id="editLayout">${icon('edit',16)} 작업장 편집</button><button id="excel" ${editDraft?'disabled':''}>${icon('download',16)} 엑셀 내보내기</button>`}</div>`:''}</div><section class="workspace-shell"><div class="workspace-body ${!editDraft&&!allocationOpen?'panel-collapsed':''}"><div class="map-column">
+ <div class="map-zoom" role="group" aria-label="배치도 확대 및 축소">
+  <button id="zoomOut" aria-label="축소" title="축소">−</button>
+  <button id="zoomLabel" aria-label="100%로 보기" title="100%로 보기">100%</button>
+  <button id="zoomIn" aria-label="확대" title="확대">+</button>
+  <button id="zoomFit" title="전체 배치도 보기">화면 맞춤</button>
+ </div>${floor()}</div>${editDraft?editorPanel():allocationOpen?allocationPanel():''}</div></section>`;}
 function robotNode(r,l){const p=l.robots[r.id],ids=state.assignments[r.id]||[];return `<section class="robot-node ${editSelection?.type==='robot'&&editSelection.id===r.id?'object-selected':''} ${editDraft?'editable':''}" style="left:${p.x}px;top:${p.y}px" data-object="robot" data-object-id="${esc(r.id)}" data-zone="${esc(r.id)}"><div class="robot-heading" ${editDraft?`data-handle="robot" data-id="${esc(r.id)}" tabindex="0" role="button" aria-label="로봇 ${esc(r.serial)} 위치 이동"`:''}><img src="/robotis-ai-worker-front.svg" alt="로보티즈 AI WORKER" draggable="false"><div><h3>${esc(r.serial)}<span>호기</span></h3></div>${editDraft?icon('grip',15):''}</div><div class="robot-members">${ids.map(person).join('')||'<div class="robot-empty">+ 조원 배치</div>'}</div></section>`;}
 function geometry(line){
  const dx=line.x2-line.x,dy=line.y2-line.y;
@@ -39,7 +53,11 @@ function bindDividers(){
  document.querySelectorAll('[data-add-line]').forEach(button=>button.onclick=()=>{
    const l=editDraft;
    if(l.areas.length>=100)return toast('구분선을 더 추가할 수 없습니다.');
-   const id=crypto.randomUUID(),x=l.width/2-160,y=l.height/2+l.areas.filter(a=>a.kind==='divider').length%9*16;
+   const view=$('#floorViewport'),canvas=$('#floorCanvas'),scale=Number(canvas.dataset.scale);
+   const frame=view.getBoundingClientRect(),rect=canvas.getBoundingClientRect();
+   const id=crypto.randomUUID();
+   const x=Math.max(0,Math.min(l.width-320,(frame.left+view.clientWidth/2-rect.left)/scale-160));
+   const y=Math.max(0,Math.min(l.height,(frame.top+view.clientHeight/2-rect.top)/scale+l.areas.filter(a=>a.kind==='divider').length%9*16));
    l.areas.push({kind:'divider',id,label:'구분선',note:'',x,y,x2:x+320,y2:y});
    editSelection={type:'area',id};
    render();
@@ -100,8 +118,36 @@ function applyZoom(){
  const mobile=window.innerWidth<760;
  if(mobile){body.style.height='';viewport.style.height=Math.max(300,window.innerHeight-Math.max(0,viewport.getBoundingClientRect().top)-16)+'px';}
  else{viewport.style.height='';body.style.height=Math.max(320,window.innerHeight-Math.max(0,body.getBoundingClientRect().top)-16)+'px';}
- const l=currentLayout(),scale=Math.max(.05,Math.min((viewport.clientWidth-40)/l.width,(viewport.clientHeight-40)/l.height));
- canvas.style.transform=`scale(${scale})`;sizer.style.width=`${l.width*scale}px`;sizer.style.height=`${l.height*scale}px`;canvas.dataset.scale=scale;canvas.style.setProperty('--grip',Math.min(48,14/scale)+'px');canvas.style.setProperty('--member-font',Math.min(32,Math.max(18,17/scale))+'px');canvas.style.setProperty('--serial-font',Math.min(36,Math.max(23,21/scale))+'px');
+ const l=currentLayout();
+ const bottom=Math.max(736,...Object.values(l.robots).map(p=>p.y+ROBOT_H),
+   ...l.areas.filter(a=>a.kind==='divider').map(a=>Math.max(a.y,a.y2)));
+ const usedHeight=Math.min(l.height,bottom+24);
+ const fit=Math.min((viewport.clientWidth-40)/l.width,(viewport.clientHeight-76)/usedHeight);
+ const scale=zoom??Math.max(.05,Math.min(3,fit));
+ canvas.style.transform=`scale(${scale})`;
+ sizer.style.width=l.width*scale+'px';
+ sizer.style.height=(editDraft?l.height:usedHeight)*scale+'px';
+ sizer.style.marginTop=Math.max(0,(viewport.clientHeight-76-usedHeight*scale)/2)+'px';
+ canvas.dataset.scale=scale;
+ canvas.style.setProperty('--grip',Math.min(48,14/scale)+'px');
+ canvas.style.setProperty('--member-font',Math.min(32,Math.max(18,17/Math.max(.05,fit)))+'px');
+ canvas.style.setProperty('--serial-font',Math.min(36,Math.max(23,21/Math.max(.05,fit)))+'px');
+ $('#zoomLabel').textContent=Math.round(scale*100)+'%';
+ $('#zoomFit').setAttribute('aria-pressed',String(zoom===null));
+ $('#zoomIn').disabled=scale>=3;
+ $('#zoomOut').disabled=scale<=.05;
+}
+function changeZoom(next){
+ const view=$('#floorViewport'),canvas=$('#floorCanvas');
+ const old=canvas.getBoundingClientRect(),frame=view.getBoundingClientRect();
+ const x=frame.left+view.clientWidth/2,y=frame.top+view.clientHeight/2;
+ const previous=Number(canvas.dataset.scale);
+ zoom=next===null?null:Math.min(3,Math.max(.05,Math.round(next*100)/100));
+ applyZoom();
+ if(zoom===null){view.scrollTop=0;view.scrollLeft=0;return;}
+ const rect=canvas.getBoundingClientRect();
+ view.scrollLeft+=rect.left+(x-old.left)*zoom/previous-x;
+ view.scrollTop+=rect.top+(y-old.top)*zoom/previous-y;
 }
 window.addEventListener('resize',applyZoom);
 
@@ -115,9 +161,10 @@ function bindWorkspace(){
 
  $('#cancelLayout')?.addEventListener('click',async()=>{if(!await askConfirm('저장하지 않은 배치도 변경을 취소할까요?'))return;editLibrary=null;editDraft=null;editSelection=null;render();refresh();});
  $('#saveLayout')?.addEventListener('click',async()=>{try{validateLayout(editDraft,state.robots);const n=draftState();if(await save(n)){editLibrary=null;editDraft=null;editSelection=null;render();toast('작업공간 배치도를 저장했습니다.');}}catch(e){toast(e.message);}});
- $('#zoomIn')?.addEventListener('click',()=>{zoom=Math.min(1.5,Number($('#floorCanvas').dataset.scale)+.1);applyZoom();});
- $('#zoomOut')?.addEventListener('click',()=>{zoom=Math.max(.35,Number($('#floorCanvas').dataset.scale)-.1);applyZoom();});
- $('#zoomFit')?.addEventListener('click',()=>{zoom=null;applyZoom();});
+ $('#zoomIn')?.addEventListener('click',()=>changeZoom(Number($('#floorCanvas').dataset.scale)+.1));
+ $('#zoomOut')?.addEventListener('click',()=>changeZoom(Number($('#floorCanvas').dataset.scale)-.1));
+ $('#zoomLabel')?.addEventListener('click',()=>changeZoom(1));
+ $('#zoomFit')?.addEventListener('click',()=>changeZoom(null));
  if(fitObserver)fitObserver.disconnect();if($('#floorViewport')){fitObserver=new ResizeObserver(applyZoom);fitObserver.observe($('#floorViewport'));applyZoom();}
  $('#peopleSearch')?.addEventListener('input',e=>{const pos=e.target.selectionStart;search=e.target.value;render();const input=$('#peopleSearch');input.focus();input.setSelectionRange(pos,pos);});
  if(!editDraft)return;
