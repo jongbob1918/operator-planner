@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {arrange,move,normalize,validate} from './core.js';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {updateCard,arrange,move,normalize,validate} from './core.js';
 const fixture=()=>({people:[{id:'s1',name:'숙련1',skilled:true,status:'근무'},{id:'s2',name:'숙련2',skilled:true,status:'근무'},{id:'n1',name:'신입1',skilled:false,status:'근무'},{id:'n2',name:'신입2',skilled:false,status:'근무'},{id:'away',name:'출장',skilled:true,status:'출장'}],robots:[{id:'r1',serial:'R1'},{id:'r2',serial:'R2'}],inspectionEnabled:false,inspection:[],assignments:{r1:[],r2:[]}});
 test('random assignments satisfy all constraints across 100 runs',()=>{for(let i=0;i<100;i++){const s=arrange(fixture());validate(s);assert.equal(Object.values(s.assignments).flat().length,4);for(const a of Object.values(s.assignments)){assert.equal(a.length,2);assert.equal(a.filter(id=>id.startsWith('n')).length,1);}}});
 test('fixed inspection, vacation and trip stay out of single assignments',()=>{
@@ -35,3 +35,20 @@ test('move rejects double novices and swap permits them across groups',()=>{cons
 test('manual third skilled member allowed; absence clears assignment',()=>{const s=fixture();s.assignments={r1:['s1','n1'],r2:['s2']};const n=move(s,'s2','r1');assert.equal(n.assignments.r1.length,3);n.people[0].status='휴가';normalize(n);assert(!n.assignments.r1.includes('s1'));});
 
 test('numeric-only robot serial remains valid',()=>{const s=fixture();s.robots[0].serial='1011';assert.equal(validate(s).robots[0].serial,'1011');});
+
+test('all free cards reserve the entire robot until its last card leaves',()=>{
+  const s=fixture();
+  s.assignments.r1=['s1','n1'];
+  const one=updateCard(s,null,null,'r1','인턴');
+  assert.deepEqual(one.assignments.r1,[]);
+  assert.deepEqual(one.people,s.people);
+  assert.throws(()=>move(one,'s1','r1'),/자유 카드/);
+  assert.throws(()=>validate({...one,assignments:s.assignments}),/자유 카드/);
+  const two=updateCard(one,null,null,'r1','매니저');
+  const moved=updateCard(two,'r1',0,'r2','시연');
+  assert.deepEqual(arrange(moved).assignments,{r1:[],r2:[]});
+  const unlocked=arrange(updateCard(moved,'r1',0,null));
+  assert.equal(unlocked.assignments.r1.length,2);
+  assert.deepEqual(unlocked.assignments.r2,[]);
+  assert.deepEqual(unlocked.robots[1].cards,['시연']);
+});

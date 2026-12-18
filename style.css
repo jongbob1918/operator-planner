@@ -102,3 +102,12 @@
 .map-zoom #zoomLabel{font-size:13px;min-width:54px;font-variant-numeric:tabular-nums}
 .map-zoom #zoomFit{font-size:12px;margin-left:3px;padding:0 11px;border-left:1px solid #ddd;border-radius:0 6px 6px 0}
 .map-zoom #zoomFit[aria-pressed=true]{background:#f4f4f4}
+
+.robot-heading .add-card{flex:none;margin-left:auto;width:27px;height:27px;font-size:19px;padding:0;justify-content:center;border:0;color:#555;background:#f4f4f4}
+.robot-heading .add-card:hover{background:#ddd}
+.robot-node .free-card{background:#eee;border-color:#ddd;flex-shrink:0}
+.robot-node .free-card:hover{background:#e4e4e4}
+.sidebar-card{width:100%;justify-content:center;font-size:14px;margin:0 0 14px}
+.card-dialog label{display:grid;gap:7px;margin-top:16px;font-size:13px}
+.card-dialog input,.card-dialog select{width:100%;min-width:0;font-size:15px}
+.card-dialog .remove-card{margin-right:auto}
